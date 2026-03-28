@@ -1,0 +1,781 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --ink: #1a1a18; --ink2: #3d3d38; --muted: #7a7a72; --faint: #b0afa7;
+  --border: rgba(0,0,0,0.1); --paper: #faf9f6; --card: #ffffff;
+  --a1: #2a5c3f; --a2: #8b3a1a; --a3: #1d3a5c; --a4: #5c3a8b;
+  --g: #edf4ef; --o: #faf0eb; --b: #ebf0f7; --p: #f0ebf7; --gr: #f2f1ee;
+  --amber: #7a4a0a; --amber-bg: #fdf3e3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink:#e8e6df;--ink2:#c0bdb5;--muted:#908e86;--faint:#504e48;
+    --border:rgba(255,255,255,0.1);--paper:#181815;--card:#222220;
+    --a1:#4d9966;--a2:#c4622e;--a3:#4a7eb5;--a4:#8b6ab5;
+    --g:#1a2e1f;--o:#2e1e14;--b:#141e2e;--p:#1e142e;--gr:#202020;
+    --amber:#c4922e;--amber-bg:#2e1e08;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--paper);font-size:14px;line-height:1.6;}
+.header{padding:28px 24px 20px;border-bottom:1px solid var(--border);}
+.header-top{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+.title{font-family:'Shippori Mincho',serif;font-size:22px;font-weight:700;color:var(--ink);}
+.subtitle{font-size:12px;color:var(--muted);}
+.meta-row{display:flex;gap:20px;flex-wrap:wrap;}
+.meta-item{font-size:12px;color:var(--muted);}
+.meta-item strong{color:var(--ink2);font-weight:500;}
+.phases{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.phases::-webkit-scrollbar{display:none;}
+.phase-tab{padding:10px 14px;cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s,border-color .15s;flex-shrink:0;}
+.phase-tab.active{color:var(--ink);border-bottom-color:var(--ink);}
+.phase-tab:hover:not(.active){color:var(--ink2);}
+.content{}
+.phase-panel{display:none;}
+.phase-panel.active{display:block;}
+.day-row{display:grid;grid-template-columns:76px 1fr;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+.day-row:hover,.day-row.expanded{background:var(--gr);}
+.day-label{padding:14px 12px 14px 16px;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+.day-num{font-family:'Shippori Mincho',serif;font-size:18px;font-weight:700;line-height:1;}
+.day-date{font-size:10px;color:var(--faint);}
+.day-summary{padding:14px 16px;display:flex;flex-direction:column;gap:3px;}
+.day-title-row{display:flex;align-items:center;gap:8px;}
+.day-title{font-size:14px;font-weight:500;flex:1;}
+.day-chevron{font-size:11px;color:var(--faint);transition:transform .2s;}
+.day-row.expanded .day-chevron{transform:rotate(90deg);}
+.day-sleep{font-size:11px;color:var(--muted);}
+.day-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;}
+.chip{font-size:10px;font-weight:500;padding:1px 7px;border-radius:99px;white-space:nowrap;}
+.chip-ride{background:var(--b);color:var(--a3);}
+.chip-onsen{background:var(--o);color:var(--a2);}
+.chip-food{background:var(--g);color:var(--a1);}
+.chip-train{background:var(--p);color:var(--a4);}
+.chip-rest{background:var(--gr);color:var(--muted);}
+.chip-event{background:var(--o);color:var(--a2);}
+.chip-fun{background:var(--g);color:var(--a1);}
+.detail-wrap{display:none;border-bottom:1px solid var(--border);background:var(--gr);}
+.detail-wrap.expanded{display:block;}
+.detail-inner{padding:14px 16px 16px calc(76px + 16px);}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:560px){.detail-grid{grid-template-columns:1fr;}.detail-inner{padding-left:16px;}}
+.dl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:5px;}
+.dt{font-size:13px;line-height:1.6;color:var(--ink2);}
+.dt ul{list-style:none;padding:0;}
+.dt ul li{padding:3px 0 3px 14px;position:relative;border-bottom:1px solid var(--border);font-size:12px;}
+.dt ul li:last-child{border-bottom:none;}
+.dt ul li::before{content:'→';position:absolute;left:0;color:var(--faint);font-size:11px;top:4px;}
+.fun-box{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--a1);border-radius:0 8px 8px 0;padding:10px 12px;}
+.fun-box .dl{color:var(--a1);}
+.fun-box ul li::before{color:var(--a1);}
+.stay-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;}
+.stay-card:last-child{margin-bottom:0;}
+.stay-name{font-size:13px;font-weight:500;}
+.stay-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.stay-price{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:99px;margin-top:4px;background:var(--g);color:var(--a1);}
+.stay-note{font-size:11px;color:var(--muted);margin-top:4px;font-style:italic;}
+.or-l{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:center;padding:4px 0;}
+.dnote{margin-top:10px;padding:8px 10px;background:var(--card);border-left:3px solid var(--a3);border-radius:0 6px 6px 0;font-size:12px;color:var(--muted);font-style:italic;}
+.veg{margin-top:8px;padding:7px 10px;background:var(--card);border-left:3px solid var(--a1);border-radius:0 6px 6px 0;font-size:12px;color:var(--muted);}
+.fw{grid-column:1/-1;}
+
+/* Transit section styles */
+.transit-section{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.transit-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--p);border-bottom:1px solid var(--border);}
+.transit-label{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--a4);flex:1;}
+.transit-time{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card);color:var(--a4);}
+.legs{padding:10px 12px;display:flex;flex-direction:column;gap:0;}
+.leg{display:grid;grid-template-columns:22px 1fr auto;gap:0 10px;align-items:start;position:relative;padding-bottom:10px;}
+.leg:last-child{padding-bottom:0;}
+.leg:not(:last-child)::after{content:'';position:absolute;left:10px;top:26px;bottom:0;width:1px;background:var(--border);}
+.leg-ic{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;position:relative;z-index:1;}
+.li-jr{background:var(--b);color:var(--a3);}
+.li-sh{background:var(--p);color:var(--a4);}
+.li-lo{background:var(--g);color:var(--a1);}
+.li-nx{background:var(--amber-bg);color:var(--amber);}
+.li-go{background:var(--gr);color:var(--muted);}
+.leg-body{padding-top:2px;}
+.leg-name{font-size:12px;font-weight:500;}
+.leg-detail{font-size:11px;color:var(--muted);line-height:1.5;margin-top:1px;}
+.leg-t{font-size:11px;font-weight:500;color:var(--muted);padding-top:3px;white-space:nowrap;}
+.jr-ok{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:var(--g);color:var(--a1);margin-left:4px;}
+.jr-no{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:var(--amber-bg);color:var(--amber);margin-left:4px;}
+.transit-alert{padding:8px 12px;font-size:11px;line-height:1.5;border-top:1px solid var(--border);}
+.ta-amber{background:var(--amber-bg);color:var(--amber);}
+.ta-blue{background:var(--b);color:var(--a3);}
+.transit-footer{display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--border);}
+.tf-item{font-size:11px;color:var(--muted);}
+.tf-item strong{color:var(--ink2);font-weight:500;}
+</style>
+
+<div class="header">
+  <div class="header-top">
+    <span class="title">Japan Cycling Trip 2026</span>
+    <span class="subtitle">Master Itinerary</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-item"><strong>Dates:</strong> Sep 25 – Oct 11, 2026</span>
+    <span class="meta-item"><strong>Duration:</strong> 16 days / 15 nights</span>
+    <span class="meta-item"><strong>Route:</strong> Tokyo → Ome → Fuji → Izu → Kyoto → Matsumoto → Naganohara → Shibukawa → Tokyo</span>
+    <span class="meta-item"><strong>Budget:</strong> Under $150/room/night</span>
+  </div>
+</div>
+
+<div class="phases">
+  <div class="phase-tab active" onclick="showPhase('p1',this)">① Tokyo</div>
+  <div class="phase-tab" onclick="showPhase('p2',this)">② Fuji + Izu</div>
+  <div class="phase-tab" onclick="showPhase('p3',this)">③ Kyoto</div>
+  <div class="phase-tab" onclick="showPhase('p4',this)">④ Matsumoto</div>
+  <div class="phase-tab" onclick="showPhase('p5',this)">⑤ Point-to-Point</div>
+  <div class="phase-tab" onclick="showPhase('p6',this)">⑥ Home</div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════ PHASE 1 ═══════════════════════════════ -->
+<div class="phase-panel active" id="p1">
+
+<div class="day-row" onclick="toggleDay('d0')">
+  <div class="day-label"><span class="day-num">D0</span><span class="day-date">Sep 25</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Flight to Tokyo — departs 7 am</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">In transit</span>
+    <div class="day-chips"><span class="chip chip-train">Long-haul flight</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d0-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Logistics</div><div class="dt">Depart 7 am. Arrive Tokyo ~1 pm Sep 26. Have Fujiyoshida ryokan address ready for the first Yamato shipment. Ship bike bags on arrival or Day 2 evening. Activate JR Pass at airport or Shinjuku JR office on Day 1.</div></div>
+      <div><div class="dl">JR Pass activation</div><div class="dt">A 14-day JR Pass (activated Sep 28) runs through Oct 11 and covers all four transit days plus incidentals. Purchase before leaving home. Activate at a JR ticket office — Shinjuku or Narita/Haneda on arrival. Cost: ~¥70,000 (~$470).</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d1')">
+  <div class="day-label"><span class="day-num">D1</span><span class="day-date">Sep 26</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Arrive Tokyo — Keirin race + settle in</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Tokyo (Shinjuku)</span>
+    <div class="day-chips"><span class="chip chip-event">Keirin race</span><span class="chip chip-train">Keio Line</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d1-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Keirin — Keiokaku Velodrome</div><div class="dt">GIII Gold Cup timing likely late September. ¥100 entry. 20 min from Shinjuku on Keio Line. Check: keirin.jp/pc/raceschedule?scyy=2026&scym=09</div></div>
+      <div><div class="dl">Food tonight</div><div class="dt">Nagi vegan ramen (Golden Gai, Shinjuku) or Ain Soph Journey (plant-based, 10 min from Shinjuku Station).</div></div>
+      <div class="fw"><div class="dl">Lodging</div>
+        <div class="stay-card"><div class="stay-name">Onsen Shinjuku Ryokan Yuen</div><div class="stay-sub">Shinjuku — public bath, ryokan aesthetic, ideal for Keio Line and Ome departure</div><span class="stay-price">~$60–80/room</span></div>
+        <div class="or-l">or</div>
+        <div class="stay-card"><div class="stay-name">Ryokan Sawanoya</div><div class="stay-sub">Yanaka old town — family-run, tatami + shared baths, craftsman neighborhood</div><span class="stay-price">~$50–70/room</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d2')">
+  <div class="day-label"><span class="day-num">D2</span><span class="day-date">Sep 27</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Tokyo tourist day — crafts + prep</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Tokyo (Shinjuku)</span>
+    <div class="day-chips"><span class="chip chip-rest">Sightseeing</span><span class="chip chip-train">Prep for Ome departure</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d2-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Daytime options</div><div class="dt"><ul>
+        <li>Tokyo Museum of Crafts & Artisans, Ikebukuro — traditional woodworking exhibits</li>
+        <li>Yanaka neighborhood — old craftsman workshops, temples, unhurried streets</li>
+        <li>Nishiki-cho tool district — Japanese woodworking hand tools</li>
+      </ul></div></div>
+      <div><div class="dl">Evening prep</div><div class="dt">Assemble bike. Ship bags to Fujiyoshida ryokan via Yamato. JR Ome Line to Ome is ~75 min from Shinjuku — plan for an early departure on Day 3.</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end p1 -->
+
+<!-- ═══════════════════════════════ PHASE 2 ═══════════════════════════════ -->
+<div class="phase-panel" id="p2">
+
+<div class="day-row" onclick="toggleDay('d3')">
+  <div class="day-label"><span class="day-num">D3</span><span class="day-date">Sep 28</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Train to Ome → Ride to Fujiyoshida</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Fujiyoshida / Kawaguchiko</span>
+    <div class="day-chips"><span class="chip chip-train">JR Chuo + Ome Line</span><span class="chip chip-ride">Ome → Fujiyoshida ~80 km</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d3-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div>
+        <div class="dl">Transit to Ome</div>
+        <div class="transit-section">
+          <div class="transit-header"><span class="transit-label">Shinjuku → Ome</span><span class="transit-time">~75 min</span></div>
+          <div class="legs">
+            <div class="leg">
+              <div class="leg-ic li-jr">C</div>
+              <div class="leg-body"><div class="leg-name">Shinjuku → Tachikawa <span class="jr-ok">JR Pass ✓</span></div><div class="leg-detail">JR Chuo Rapid Line (orange). Any westbound Special Rapid or Rapid. No reservation needed.</div></div>
+              <div class="leg-t">~30 min</div>
+            </div>
+            <div class="leg">
+              <div class="leg-ic li-jr">O</div>
+              <div class="leg-body"><div class="leg-name">Tachikawa → Ome <span class="jr-ok">JR Pass ✓</span></div><div class="leg-detail">JR Ome Line. Sep 28 is Sunday — the "Holiday Rapid Okutama" runs direct from Tokyo/Shinjuku to Ome with no transfer needed. Check JR East timetable for exact times.</div></div>
+              <div class="leg-t">~30 min</div>
+            </div>
+            <div class="leg">
+              <div class="leg-ic li-go">🚲</div>
+              <div class="leg-body"><div class="leg-name">Ome Station — start riding</div><div class="leg-detail">Assemble bikes. Route: Tama River gorge → Okutama Lake → Yanagisawa Pass → Fuji basin descent → Fujiyoshida.</div></div>
+              <div class="leg-t">Ride day</div>
+            </div>
+          </div>
+          <div class="transit-footer">
+            <div class="tf-item"><strong>Fare (no pass):</strong> ~¥1,750</div>
+            <div class="tf-item"><strong>JR Pass:</strong> Both legs ✓</div>
+            <div class="tf-item"><strong>Reservation:</strong> Not required</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dl">Ride highlights</div>
+        <div class="dt"><ul>
+          <li>Ome is a historic post town on the old Koshu Kaido highway — brief look before rolling out</li>
+          <li>Tama River gorge road: wooded, very low traffic, rapids narrowing as you climb</li>
+          <li>Okutama Lake — large reservoir ringed by forest, dramatic on a misty morning</li>
+          <li>Yanagisawa Pass (1,472 m) or Kazahari Pass — the main crossing into Yamanashi</li>
+          <li>Final descent into the Fuji basin — the cone appears ahead for the first time</li>
+          <li>Fujiyoshida: Sengen Shrine avenue lined with stone lanterns — classic approach</li>
+        </ul></div>
+        <div class="dl" style="margin-top:12px">Lodging</div>
+        <div class="stay-card"><div class="stay-name">Akaishi Ryokan</div><div class="stay-sub">Lake Kawaguchi shore — natural mineral onsen, Mt Fuji + lake views, 11 rooms</div><span class="stay-price">~$129–150/room</span><div class="stay-note">Shared bathrooms. Book breakfast add-on in advance.</div></div>
+        <div class="or-l">or</div>
+        <div class="stay-card"><div class="stay-name">Yamadaya Hotel</div><div class="stay-sub">Lake Shoji — quieter lake, private onsen bookable free</div><span class="stay-price">~$90–130/room</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d4')">
+  <div class="day-label"><span class="day-num">D4</span><span class="day-date">Sep 29</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">West Fuji loop → Amagi Pass → Shuzenji</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Shuzenji</span>
+    <div class="day-chips"><span class="chip chip-ride">West Fuji circuit</span><span class="chip chip-ride">Amagi Pass 800 m</span><span class="chip chip-onsen">Shuzenji onsen</span><span class="chip chip-fun">Post-ride</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d4-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div>
+        <div class="dl">Ride highlights</div>
+        <div class="dt"><ul>
+          <li>Route 139 west of Fuji — quieter and less touristed than the lake district</li>
+          <li>Aokigahara forest road along the lava field — flat, eerie, ancient</li>
+          <li>Shiraito Falls detour: Japan's widest waterfall, fed by Fuji snowmelt through lava</li>
+          <li>Fujinomiya side: massive unobstructed view of the full cone at close range</li>
+          <li>Amagi Pass (Route 414, 800 m) — tight switchbacks through dense cedar forest</li>
+          <li>Kawazu Seven Waterfalls on the Amagi descent — short foot detour</li>
+          <li>Shuzenji arrival: enter the temple town on foot after check-in</li>
+        </ul></div>
+      </div>
+      <div>
+        <div class="dl" style="color:var(--a1)">After the ride</div>
+        <div class="fun-box">
+          <div class="dl">Evening in Shuzenji</div>
+          <div class="dt"><ul>
+            <li>Chikurin-no-Komichi bamboo path at dusk in ryokan yukata and geta</li>
+            <li>Tokko-no-Yu foot bath at the town center — free, oldest spring in Izu, sit by the river</li>
+            <li>Shuzen-ji Temple (founded 807 AD) — lit at night, 5 min from the foot bath</li>
+            <li>First proper mountain onsen soak of the trip — take your time</li>
+            <li>Light dinner near the temple street: ask the ryokan for a local tofu/vegetable spot</li>
+          </ul></div>
+        </div>
+        <div class="dl" style="margin-top:12px">Lodging (Days 4–5)</div>
+        <div class="stay-card"><div class="stay-name">Shuzenji Onsen Katsuragawa</div><div class="stay-sub">7 private bookable onsen baths, town center, walkable to bamboo grove</div><span class="stay-price">~$100–140/room</span></div>
+        <div class="or-l">or</div>
+        <div class="stay-card"><div class="stay-name">Goyokan</div><div class="stay-sub">8 rooms, individually designed, cypress + ceramic pot baths</div><span class="stay-price">~$80–120/room</span></div>
+        <div class="veg">🌿 Pre-notify with saishoku (菜食). Shuzenji is a Zen Buddhist town — easiest vegetarian stop outside Kyoto.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d5')">
+  <div class="day-label"><span class="day-num">D5</span><span class="day-date">Sep 30</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Izu Day 2 — Nishi Izu coast + Izu Skyline</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Shuzenji</span>
+    <div class="day-chips"><span class="chip chip-ride">Nishi Izu cliffs</span><span class="chip chip-ride">Izu Skyline</span><span class="chip chip-onsen">Sawada cliff onsen</span><span class="chip chip-fun">Post-ride</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d5-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div>
+        <div class="dl">West coast highlights</div>
+        <div class="dt"><ul>
+          <li>Route 136 — road hugs sea cliffs with sheer drops to the Pacific</li>
+          <li>Dogashima sea caves and tuff stone arches visible from the road</li>
+          <li>Sawada Park onsen — natural rock pools at the ocean, accessible at low tide</li>
+          <li>Toi and Matsuzaki fishing villages — namako-wall storehouses in Matsuzaki</li>
+          <li>Return by bus with bike is accepted on this route</li>
+        </ul></div>
+        <div class="dl" style="margin-top:10px">Izu Skyline option</div>
+        <div class="dt"><ul>
+          <li>Ridge road (max 1,406 m) — simultaneous views of Suruga Bay and Sagami Bay</li>
+          <li>Tenbodai: Mt Fuji framed above the bay on clear mornings</li>
+          <li>Confirm current toll road bike access rules before riding</li>
+        </ul></div>
+      </div>
+      <div>
+        <div class="dl" style="color:var(--a1)">After the ride</div>
+        <div class="fun-box">
+          <div class="dl">Second evening in Shuzenji</div>
+          <div class="dt"><ul>
+            <li>Early morning outdoor onsen before breakfast — most peaceful time of day</li>
+            <li>Izu wasabi tofu with fresh wasabi: ask the ryokan for the best local spot</li>
+            <li>Hakoyu public bath (¥300) — the old shared town bath in the historic center</li>
+            <li>Dusk ride through the cedar forests on the Shuzenji outer loop</li>
+          </ul></div>
+        </div>
+        <div class="dl" style="margin-top:10px">Optional keirin</div>
+        <div class="dt">Ito Keirin velodrome reachable riding north (~40 km). Check keirin.go.jp. Also check Japan Track Cup at Izu Velodrome — UCI C2, historically early October.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d6')">
+  <div class="day-label"><span class="day-num">D6</span><span class="day-date">Oct 1</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Train Shuzenji → Kyoto + afternoon hills ride</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Kyoto</span>
+    <div class="day-chips"><span class="chip chip-train">Shuzenji → Mishima → Kyoto</span><span class="chip chip-ride">Arashiyama–Kibune loop</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d6-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div>
+        <div class="dl">Transit to Kyoto</div>
+        <div class="transit-section">
+          <div class="transit-header"><span class="transit-label">Shuzenji → Mishima → Kyoto</span><span class="transit-time">~2h 30m total</span></div>
+          <div class="legs">
+            <div class="leg">
+              <div class="leg-ic li-nx">I</div>
+              <div class="leg-body"><div class="leg-name">Shuzenji → Mishima <span class="jr-no">NOT JR Pass — ¥550 cash</span></div><div class="leg-detail">Izuhakone Railway Sunzu Line. Every 10–20 min. Cash only at gate — cannot use Suica or JR Pass. Buy at Shuzenji ticket machine.</div></div>
+              <div class="leg-t">35 min</div>
+            </div>
+            <div class="leg">
+              <div class="leg-ic li-go">📦</div>
+              <div class="leg-body"><div class="leg-name">Ship bike at Mishima — Yamato Cycle Express</div><div class="leg-detail">Drop bike box at Yamato counter inside Mishima Station. Address to Kyoto ryokan. Ship to arrive by Day 8 (takes 1–2 days). Confirm ryokan will accept delivery.</div></div>
+              <div class="leg-t">Allow 20 min</div>
+            </div>
+            <div class="leg">
+              <div class="leg-ic li-sh">新</div>
+              <div class="leg-body"><div class="leg-name">Mishima → Kyoto Shinkansen <span class="jr-ok">JR Pass ✓ (Hikari only)</span></div><div class="leg-detail">Take the <strong>Hikari</strong> — stops at Mishima, goes direct to Kyoto (~1h 50m). Runs every 30–60 min. Reserve seats in advance. For a Mt Fuji view, take a right-side window seat (A or B) — Fuji appears just after departing Mishima. <strong>Do not take the Nozomi</strong> — supplement fee required even with JR Pass.</div></div>
+              <div class="leg-t">~1h 50m</div>
+            </div>
+          </div>
+          <div class="transit-alert ta-amber">⚠️ The Izuhakone leg is NOT covered by JR Pass — pay ¥550 cash at Shuzenji. Keep coins handy; card readers unreliable at smaller stations on this line.</div>
+          <div class="transit-footer">
+            <div class="tf-item"><strong>Shinkansen fare (no pass):</strong> ~¥11,500</div>
+            <div class="tf-item"><strong>Izuhakone:</strong> ¥550 cash</div>
+            <div class="tf-item"><strong>Reservation:</strong> Recommended</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dl">Afternoon ride highlights</div>
+        <div class="dt"><ul>
+          <li>Route 162 from Arashiyama — immediately quiet, one of the best exits from any Japanese city</li>
+          <li>Takao district: three ancient temples in a cedar mountain valley</li>
+          <li>Nakagawa cedar grove — centuries-old sugi, road narrows under the canopy</li>
+          <li>Kurama to Kibune pass — onsen at Kurama-yu right by the station</li>
+          <li>Kamo River descent back through the city — calm flat finish</li>
+        </ul></div>
+        <div class="dl" style="margin-top:10px">Lodging (Days 6–7)</div>
+        <div class="stay-card"><div class="stay-name">Ryokan Motonago</div><div class="stay-sub">Higashiyama, Nene-no-Michi lane — 13 rooms, reservable private bath, regional kaiseki</div><span class="stay-price">~$100–140/room</span></div>
+        <div class="or-l">or</div>
+        <div class="stay-card"><div class="stay-name">Muromachi Yutone</div><div class="stay-sub">Near Kyoto Station — private soaking tub every room, restaurant dining</div><span class="stay-price">~$80–130/room</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end p2 -->
+
+<!-- ═══════════════════════════════ PHASE 3 ═══════════════════════════════ -->
+<div class="phase-panel" id="p3">
+
+<div class="day-row" onclick="toggleDay('d7')">
+  <div class="day-label"><span class="day-num">D7</span><span class="day-date">Oct 2</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Rest day Kyoto — shojin ryori lunch</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Kyoto or Matsumoto</span>
+    <div class="day-chips"><span class="chip chip-rest">Full rest</span><span class="chip chip-food">Shigetsu shojin ryori</span><span class="chip chip-train">Optional: evening train to Matsumoto</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d7-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Lunch — Shojin Ryori</div><div class="dt">Shigetsu at Tenryu-ji, Arashiyama (Michelin — book ahead, ¥3,500–¥6,000/person). Alternatives: Daitokuji Ikkyu (700-year tradition) or Ajiro Honten near Nanzen-ji. All require advance booking.</div></div>
+      <div><div class="dl">Afternoon options</div><div class="dt">Arashiyama bamboo grove, Jojakko-ji temple. Nishijin textile museum or Kyoto Craft Center in Gion. Evening option: take the Shinano from Kyoto (see Day 8 transit) to get ahead — or rest a second night and catch it in the morning.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d8')">
+  <div class="day-label"><span class="day-num">D8</span><span class="day-date">Oct 3</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Train Kyoto → Matsumoto + Azumino valley ride</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Matsumoto / Azumino</span>
+    <div class="day-chips"><span class="chip chip-train">Kyoto → Nagoya → Matsumoto</span><span class="chip chip-ride">Azumino valley</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d8-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div>
+        <div class="dl">Transit to Matsumoto</div>
+        <div class="transit-section">
+          <div class="transit-header"><span class="transit-label">Kyoto → Nagoya → Matsumoto</span><span class="transit-time">~3h total</span></div>
+          <div class="legs">
+            <div class="leg">
+              <div class="leg-ic li-sh">新</div>
+              <div class="leg-body">
+                <div class="leg-name">Option A — Direct Shinano from Kyoto <span class="jr-ok">JR Pass ✓</span></div>
+                <div class="leg-detail">Limited Express Shinano #9. <strong>Platform 0</strong> at Kyoto Station (hidden platform — ask staff). Departs <strong>9:25 am Saturdays</strong>. Arrives Matsumoto ~12:25 pm. No transfer — runs through Nagoya, Kiso Valley, Matsumoto. Only ONE per day from Kyoto — do not miss it.</div>
+              </div>
+              <div class="leg-t">~3h direct</div>
+            </div>
+            <div class="leg">
+              <div class="leg-ic li-sh">新</div>
+              <div class="leg-body">
+                <div class="leg-name">Option B — Shinkansen to Nagoya + Shinano <span class="jr-ok">JR Pass ✓</span></div>
+                <div class="leg-detail">If you miss the 9:25: take any Hikari/Kodama Shinkansen Kyoto→Nagoya (~35 min, runs every 15–30 min), then transfer to Shinano Limited Express for Matsumoto (~2h 10m, runs hourly from Nagoya). Total ~3h with transfer. <strong>Avoid the Nozomi</strong> — supplement fee required.</div>
+              </div>
+              <div class="leg-t">~3h via Nagoya</div>
+            </div>
+          </div>
+          <div class="transit-alert ta-amber">⚠️ Only one direct Shinano departs Kyoto per day — Platform 0 at 9:25 am (Saturdays). Book seat reservation in advance at the Kyoto JR ticket office.</div>
+          <div class="transit-footer">
+            <div class="tf-item"><strong>Fare (no pass):</strong> ~¥11,000</div>
+            <div class="tf-item"><strong>JR Pass:</strong> Fully covered (Hikari + Shinano) ✓</div>
+            <div class="tf-item"><strong>Reservation:</strong> Strongly recommended</div>
+            <div class="tf-item"><strong>Bike:</strong> Collect from Yamato at Matsumoto ryokan</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dl">Afternoon ride highlights</div>
+        <div class="dt"><ul>
+          <li>Azumino valley cycling path — wasabi farms and rice paddies, Northern Alps unbroken backdrop</li>
+          <li>Daio Wasabi Farm — world's largest, geometric snowmelt channels, free to walk</li>
+          <li>Hotaka Shrine at the head of the valley</li>
+          <li>Lake Aoki near Omachi — jade green glacial water, good extension</li>
+        </ul></div>
+        <div class="dl" style="margin-top:10px">Lodging (Days 8–12, 4 nights)</div>
+        <div class="stay-card"><div class="stay-name">Ryokan Sugimoto</div><div class="stay-sub">Utsukushigahara Onsen — 17 individually designed rooms, own spring, base of Utsukushigahara road</div><span class="stay-price">~$90–130/room</span></div>
+        <div class="or-l">or</div>
+        <div class="stay-card"><div class="stay-name">Oyado Nagomino</div><div class="stay-sub">Hotaka Onsen, Azumino — adults-only, natural onsen + private kashikiri</div><span class="stay-price">~$70–110/room</span><div class="stay-note">Consider splitting: 2 nights Nagomino (Azumino base) + 2 nights Sugimoto (Norikura base).</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end p3 -->
+
+<!-- ═══════════════════════════════ PHASE 4 ═══════════════════════════════ -->
+<div class="phase-panel" id="p4">
+
+<div class="day-row" onclick="toggleDay('d9')">
+  <div class="day-label"><span class="day-num">D9</span><span class="day-date">Oct 4</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Matsumoto Ride 2 — Utsukushigahara (1,900 m)</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Matsumoto / Azumino</span>
+    <div class="day-chips"><span class="chip chip-ride">Utsukushigahara 1,900 m</span><span class="chip chip-onsen">Summit onsen</span><span class="chip chip-fun">Post-ride</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d9-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Ride highlights</div><div class="dt"><ul>
+        <li>Five distinct forest zones on the climb — cedar, hardwood, larch, birch, open plateau</li>
+        <li>Utsukushigahara Open Air Museum at summit — sculpture garden on a flat plateau; early October is peak koyo</li>
+        <li>360-degree Alps panorama — Northern, Central, and Southern Alps all visible</li>
+        <li>Summit onsen: outdoor bath at Highland Hotel, Alps panorama while soaking</li>
+        <li>Alternate descent via Takabochi — narrower, quieter, more forested</li>
+      </ul></div></div>
+      <div>
+        <div class="dl" style="color:var(--a1)">After the ride</div>
+        <div class="fun-box"><div class="dl">Evening in Matsumoto</div><div class="dt"><ul>
+          <li>Nawate Street frog market — quirky old merchant street with frog sculptures and antique shops, best at dusk</li>
+          <li>Craft sake at a Nawate izakaya — Shinshu is a major sake region; short tasting counter visit is worth it</li>
+          <li>Matsumoto Timepiece Museum (free) — clocks and watches in a renovated merchant house, oddly relaxing</li>
+          <li>Late soak at the ryokan — Utsukushigahara spring is soft and alkaline, good for tired legs</li>
+        </ul></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d10')">
+  <div class="day-label"><span class="day-num">D10</span><span class="day-date">Oct 5</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Matsumoto Ride 3 — Norikura Eco Line (2,702 m)</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Matsumoto / Azumino</span>
+    <div class="day-chips"><span class="chip chip-ride">Norikura Eco Line 2,702 m</span><span class="chip chip-onsen">Norikura Kogen onsen</span><span class="chip chip-fun">Post-ride</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d10-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Ride highlights</div><div class="dt"><ul>
+        <li>Gate closes the road to all motor vehicles — 14 km of paved alpine road entirely to yourself</li>
+        <li>Above 2,300 m treeline ends, volcanic cone opens up — windswept, exposed, genuinely alpine</li>
+        <li>Tatamidaira (2,702 m): Japan's highest paved road, views into the Kamikochi valley</li>
+        <li>Snow patches on north faces, autumn larches lower down — striking contrast</li>
+      </ul></div>
+        <div class="dnote">Eco Line closes late October — confirm at norikura-kankou.com. Pack layers; near-freezing above 2,500 m even in early October.</div>
+      </div>
+      <div>
+        <div class="dl" style="color:var(--a1)">After the ride</div>
+        <div class="fun-box"><div class="dl">Norikura Kogen + evening</div><div class="dt"><ul>
+          <li>Yukemuri no Sato outdoor onsen at the base — soak immediately after descending, mountain behind you</li>
+          <li>Norikura Kogen pension cafes — buckwheat crepes or wild mushroom soup (autumn kinoko season)</li>
+          <li>Star-gazing from the plateau — 1,500 m altitude, no nearby cities, October skies are crisp</li>
+          <li>Back at ryokan: Norikura's sodium bicarbonate spring is smooth and skin-softening</li>
+        </ul></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d11')">
+  <div class="day-label"><span class="day-num">D11</span><span class="day-date">Oct 6</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Matsumoto Ride 4 — Hakuba valley or Hida loop</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Matsumoto / Azumino</span>
+    <div class="day-chips"><span class="chip chip-ride">Hakuba valley</span><span class="chip chip-onsen">Hakuba onsen</span><span class="chip chip-fun">Post-ride</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d11-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Route options</div><div class="dt"><ul>
+        <li>Hakuba valley north from Omachi — flat floor with the Shirouma massif rising sharply to the west</li>
+        <li>Hida high road loop via Route 147 — traditional farmhouses, sake breweries, quiet villages</li>
+        <li>Matsumoto castle town loop if a shorter day preferred</li>
+      </ul></div></div>
+      <div>
+        <div class="dl" style="color:var(--a1)">After the ride</div>
+        <div class="fun-box"><div class="dl">Hakuba area + evening</div><div class="dt"><ul>
+          <li>Hakuba Happo-one gondola — late afternoon view of the Three Peaks glowing in autumn light</li>
+          <li>Mimizuku craft brewery in Omachi — small local brewery in a converted storehouse</li>
+          <li>Rokuzan Art Museum in Hotaka — intimate sculpture collection in a Japanese garden</li>
+          <li>Drop Yamato shipments tonight — send bags to Naganohara (Night 13) and Shibukawa (Night 14)</li>
+        </ul></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d12')">
+  <div class="day-label"><span class="day-num">D12</span><span class="day-date">Oct 7</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Rest day — Matsumoto Castle / crafts / hike</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Matsumoto / Azumino</span>
+    <div class="day-chips"><span class="chip chip-rest">Full rest</span><span class="chip chip-food">Shinshu soba</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d12-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Options</div><div class="dt"><ul>
+        <li>Matsumoto Castle ("Crow Castle") — moat walk and interior</li>
+        <li>Folk craft museum — lacquerware and tansu chest collections</li>
+        <li>Kamikochi day trip (50 min by bus) — alpine valley at 1,500 m</li>
+        <li>Hakuba sightseeing if skipped on Day 11</li>
+      </ul></div></div>
+      <div><div class="dl">Food + logistics</div><div class="dt">Lunch: Shinshu soba — buckwheat grown locally, naturally vegetarian. If not done on Day 11 evening, drop Yamato shipments to Naganohara and Shibukawa tonight.</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end p4 -->
+
+<!-- ═══════════════════════════════ PHASE 5 ═══════════════════════════════ -->
+<div class="phase-panel" id="p5">
+
+<div class="day-row" onclick="toggleDay('d13')">
+  <div class="day-label"><span class="day-num">D13</span><span class="day-date">Oct 8</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Matsumoto → Ueda → Naganohara</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Naganohara / Shima Onsen</span>
+    <div class="day-chips"><span class="chip chip-ride">Sugadaira Plateau</span><span class="chip chip-onsen">Shima / Kusatsu onsen</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d13-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Ride highlights</div><div class="dt"><ul>
+        <li>Route 143 east — Nakatsuji River gorge then opens into the Ueda basin</li>
+        <li>Ueda basin: Shinshu wine country, vineyards through Maruko and Miyashiro</li>
+        <li>Ueda Castle ruins — compact, unrestored, quick stop</li>
+        <li>Sugadaira Plateau (1,200 m) — wide volcanic grassland, unexpected landscape</li>
+        <li>Kusatsu Onsen 30 km north of Naganohara — Japan's most famous hot spring, strong side trip</li>
+      </ul></div></div>
+      <div><div class="dl">Lodging — Night 13</div>
+        <div class="stay-card"><div class="stay-name">Shima Onsen Kashiwaya Ryokan</div><div class="stay-sub">Mountain river onsen, Spirited Away valley atmosphere, explicitly vegetarian-friendly</div><span class="stay-price">~$80–110/room</span></div>
+        <div class="veg">🌿 Kashiwaya explicitly handles fully vegetarian kaiseki — easiest dinner of the trip. Notify at booking.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d14')">
+  <div class="day-label"><span class="day-num">D14</span><span class="day-date">Oct 9</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Naganohara → Mt Haruna (1,449 m) → Shibukawa</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Shibukawa / Ikaho Onsen</span>
+    <div class="day-chips"><span class="chip chip-ride">Mt Haruna 1,449 m</span><span class="chip chip-onsen">Ikaho golden spring</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d14-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Ride highlights</div><div class="dt"><ul>
+        <li>Mt Haruna — dormant stratovolcano, road spirals to caldera lake at summit</li>
+        <li>Haruna Shrine partway up — built into the cliff face, dramatic mid-climb stop</li>
+        <li>Fast descent with wide views over the Tone River plain</li>
+        <li>Kiryu (~20 km southeast) — silk heritage town, Meiji merchant buildings</li>
+        <li>Ikaho 365-step stone staircase — walk it before the evening bath</li>
+      </ul></div></div>
+      <div><div class="dl">Lodging — Night 14</div>
+        <div class="stay-card"><div class="stay-name">Kishigon Ryokan</div><div class="stay-sub">Ikaho Stone Steps, est. 1575 — kakenagashi golden iron spring, 100% cypress outdoor bath</div><span class="stay-price">~$90–140/room</span><div class="stay-note">Books fast in October koyo season. Contact directly for saishoku (菜食) meals.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="day-row" onclick="toggleDay('d15')">
+  <div class="day-label"><span class="day-num">D15</span><span class="day-date">Oct 10</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Mt Akagi ride → Train Shibukawa → Tokyo</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">Sleep: Tokyo (airport hotel)</span>
+    <div class="day-chips"><span class="chip chip-ride">Mt Akagi or local roads</span><span class="chip chip-train">Shibukawa → Takasaki → Tokyo</span><span class="chip chip-event">Giants baseball (optional)</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d15-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div>
+        <div class="dl">Morning ride</div>
+        <div class="dt"><ul>
+          <li>Mt Akagi (1,828 m) — Gunma's quieter volcano, caldera lake at top, approach from Maebashi</li>
+          <li>Ikaho to Haruna lake loop if skipped yesterday</li>
+          <li>Short local roads if legs need rest before Tokyo</li>
+        </ul></div>
+        <div class="dl" style="margin-top:10px">Transit to Tokyo</div>
+        <div class="transit-section">
+          <div class="transit-header"><span class="transit-label">Shibukawa → Takasaki → Tokyo</span><span class="transit-time">~1h 15m</span></div>
+          <div class="legs">
+            <div class="leg">
+              <div class="leg-ic li-jr">J</div>
+              <div class="leg-body"><div class="leg-name">Shibukawa → Takasaki <span class="jr-ok">JR Pass ✓</span></div><div class="leg-detail">JR Joetsu Line local. Runs ~every 30 min. No reservation. If starting from Ikaho Onsen: take the Ikaho–Shibukawa bus first (¥580, ~20 min from the stone steps stop).</div></div>
+              <div class="leg-t">~30 min · ¥420</div>
+            </div>
+            <div class="leg">
+              <div class="leg-ic li-sh">新</div>
+              <div class="leg-body"><div class="leg-name">Takasaki → Tokyo <span class="jr-ok">JR Pass ✓</span></div><div class="leg-detail">Joetsu Shinkansen — <strong>Toki</strong> is fastest (~48 min to Tokyo Station). Tanigawa also works but makes more stops. Trains ~every 30 min. Reserve at Takasaki's JR ticket machine before boarding.</div></div>
+              <div class="leg-t">~48 min</div>
+            </div>
+            <div class="leg">
+              <div class="leg-ic li-go">→</div>
+              <div class="leg-body"><div class="leg-name">Arrive Tokyo — midday</div><div class="leg-detail">Leave Shibukawa by 9 am → in Tokyo by ~10:30 am. Airport: <strong>Haneda</strong> — Keikyu Line from Shinagawa (~30 min), depart ~2:30 pm for 4:20 pm flight. <strong>Narita</strong> — Narita Express from Tokyo Station (~75 min), depart ~1:30–2:00 pm.</div></div>
+              <div class="leg-t">Midday</div>
+            </div>
+          </div>
+          <div class="transit-alert ta-blue">💡 Easy transit day — both legs JR-covered, no unusual connections. Leave by 9 am for 4+ hours in Tokyo. Giants at Tokyo Dome is a 5-min walk from JR Suidobashi Station.</div>
+          <div class="transit-footer">
+            <div class="tf-item"><strong>Fare (no pass):</strong> ~¥4,600</div>
+            <div class="tf-item"><strong>JR Pass:</strong> Both legs fully covered ✓</div>
+            <div class="tf-item"><strong>Bike:</strong> Already sent to airport via Yamato from Matsumoto</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dl">Lodging — Night 15</div>
+        <div class="stay-card"><div class="stay-name">Airport hotel — Haneda or Narita</div><div class="stay-sub">Haneda: Excel Hotel Tokyu (connected to T2). Narita: Tobu Hotel Airport (connected to T2). Confirm departure terminal.</div><span class="stay-price">~$60–90/room</span></div>
+        <div class="dl" style="margin-top:12px">Confirm before trip</div>
+        <div class="dt"><ul>
+          <li>Fuji Subaru Line bike access date — fuji-subaru-line.jp</li>
+          <li>Norikura Eco Line closure date — norikura-kankou.com</li>
+          <li>Keiokaku GIII Gold Cup dates — keirin.jp/pc/raceschedule</li>
+          <li>Giants Climax Series schedule — quick.pia.jp/giants_en</li>
+          <li>Japan Track Cup at Izu Velodrome — uci.org</li>
+          <li>Izu Skyline bike access rules</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end p5 -->
+
+<!-- ═══════════════════════════════ PHASE 6 ═══════════════════════════════ -->
+<div class="phase-panel" id="p6">
+
+<div class="day-row" onclick="toggleDay('d16')">
+  <div class="day-label"><span class="day-num">D16</span><span class="day-date">Oct 11</span></div>
+  <div class="day-summary">
+    <div class="day-title-row"><span class="day-title">Flight home — departs 4:20 pm</span><span class="day-chevron">▶</span></div>
+    <span class="day-sleep">In transit / home</span>
+    <div class="day-chips"><span class="chip chip-train">Airport transfer</span></div>
+  </div>
+</div>
+<div class="detail-wrap" id="d16-detail">
+  <div class="detail-inner">
+    <div class="detail-grid">
+      <div><div class="dl">Airport access</div><div class="dt">Haneda: Keikyu Line from Shinagawa (~30 min, depart ~2:30 pm). Narita: Narita Express from Tokyo/Shinjuku (~75 min, depart ~1:30–2:00 pm). Allow 2–3 hours before departure for international check-in.</div></div>
+      <div><div class="dl">Bike box</div><div class="dt">Confirm Yamato delivered bike box to airport Yamato counter 1–2 days prior. Confirm with airline whether pre-shipped bikes need to be retrieved from the Yamato counter or can be checked in separately.</div></div>
+      <div class="fw">
+        <div style="background:var(--g);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:4px">
+          <div class="dl" style="color:var(--a1);margin-bottom:8px">JR Pass coverage summary — 14-day pass (Sep 28–Oct 11)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 20px">
+            <div style="font-size:12px;color:var(--ink2)">✓ D3 Chuo Rapid + Ome Line</div>
+            <div style="font-size:12px;color:var(--ink2)">✓ D6 Hikari Shinkansen Mishima→Kyoto</div>
+            <div style="font-size:12px;color:var(--ink2)">✓ D8 Shinkansen Kyoto→Nagoya + Shinano</div>
+            <div style="font-size:12px;color:var(--ink2)">✓ D15 Joetsu Line + Joetsu Shinkansen</div>
+            <div style="font-size:12px;color:var(--amber)">✗ D6 Izuhakone Railway (¥550 cash — not JR)</div>
+            <div style="font-size:12px;color:var(--amber)">✗ Nozomi Shinkansen (supplement fee)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end p6 -->
+</div><!-- end content -->
+
+<script>
+function showPhase(id,tab){
+  document.querySelectorAll('.phase-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.phase-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+}
+function toggleDay(id){
+  const row=document.querySelector(`[onclick="toggleDay('${id}')"]`);
+  const detail=document.getElementById(id+'-detail');
+  const open=row.classList.contains('expanded');
+  row.classList.toggle('expanded',!open);
+  detail.classList.toggle('expanded',!open);
+}
+</script>
